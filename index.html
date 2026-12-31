@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《韻學驪珠》查詢系統</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="site-title" id="brandHome">《韻學驪珠》 <span>清・沈乘麐</span></div>
+    <nav class="nav-links" aria-label="主導覽">
+      <button class="nav-link active" data-view="query">查詢</button>
+      <button class="nav-link" data-view="browse">韻目檢字</button>
+      <button class="nav-link" data-view="xytable">小韻總表</button>
+      <button class="nav-link" data-view="phonology">聲韻總表</button>
+      <button class="nav-link" data-view="errata">校勘記</button>
+      <button class="nav-link" data-view="docs">說明</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- VIEW 1: QUERY -->
+  <section id="view-query" class="view active">
+    <div id="searchShell" class="search-shell landing">
+      <div class="landing-title">
+        <h1>韻學驪珠查詢系統</h1>
+        <p id="landingMeta">載入數據庫中……</p>
+      </div>
+
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-btn active" data-mode="char">查字（多字／異體）</button>
+        <button class="mode-btn" data-mode="phon">查反切／IPA／北音</button>
+        <button class="mode-btn" data-mode="def">查釋義</button>
+        <button class="mode-btn" data-mode="page">查頁碼</button>
+      </div>
+
+      <form id="searchForm" class="search-bar">
+        <input id="qInput" type="text" placeholder="輸入單字或詩句，如：東、從、春花秋月……" autocomplete="off" autofocus disabled>
+        <button type="button" id="clearBtn" class="btn-clear" title="清除">×</button>
+        <button type="submit" id="submitBtn" class="btn-submit" disabled>查詢</button>
+      </form>
+
+      <div class="search-subrow">
+        <div class="examples">
+          <span>試查：</span>
+          <button type="button" class="ex-link" data-m="char" data-q="東">東</button>
+          <button type="button" class="ex-link" data-m="char" data-q="從">從（多音）</button>
+          <button type="button" class="ex-link" data-m="char" data-q="春花秋月">春花秋月</button>
+          <button type="button" class="ex-link" data-m="phon" data-q="twoŋ">IPA: twoŋ</button>
+          <button type="button" class="ex-link" data-m="def" data-q="螮蝀">釋義: 螮蝀</button>
+        </div>
+        <button type="button" id="advToggleBtn" class="filter-toggle">音韻條件篩選 ▾</button>
+      </div>
+
+      <div id="advPanel" class="adv-panel">
+        <div class="adv-grid">
+          <div class="adv-item">
+            <label for="fVol">卷別</label>
+            <select id="fVol"><option value="">不限</option><option value="0">上卷</option><option value="1">下卷</option></select>
+          </div>
+          <div class="adv-item">
+            <label for="fYun">韻部</label>
+            <select id="fYun"></select>
+          </div>
+          <div class="adv-item">
+            <label for="fTone">聲調</label>
+            <select id="fTone"></select>
+          </div>
+          <div class="adv-item">
+            <label for="fSheng">七音</label>
+            <select id="fSheng"></select>
+          </div>
+          <div class="adv-item">
+            <label for="fMod">發音修飾</label>
+            <select id="fMod"><option value="">不限</option><option value="0">穿牙</option><option value="1">捲舌</option><option value="-1">無修飾</option></select>
+          </div>
+          <div class="adv-item">
+            <label for="fMouth">口形（呼）</label>
+            <select id="fMouth"><option value="">不限</option><option value="0">滿口</option><option value="1">撮口</option><option value="-1">開口／常口</option></select>
+          </div>
+          <div class="adv-item">
+            <label for="fQz">清濁</label>
+            <select id="fQz"><option value="">不限</option><option value="0">清音</option><option value="1">濁音</option><option value="2">次濁音</option></select>
+          </div>
+          <div class="adv-item">
+            <label for="fHtype">字頭類型</label>
+            <select id="fHtype"></select>
+          </div>
+        </div>
+        <div class="adv-checks">
+          <div class="adv-checks-left">
+            <label><input type="checkbox" id="chkNorth"> 含北音註記</label>
+            <label><input type="checkbox" id="chkCk"> 含校勘記</label>
+            <label><input type="checkbox" id="chkAlt"> 含又音／兼收</label>
+          </div>
+          <div>
+            <button type="button" id="resetFiltersBtn" class="link-btn">清除條件</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultArea" style="display:none;">
+      <div id="resultBar" class="result-bar"></div>
+      <div id="batchIndex" class="batch-index" style="display:none;"></div>
+      <div id="resultList"></div>
+      <div id="pager" class="pager"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: RHYME INDEX -->
+  <section id="view-browse" class="view">
+    <div class="browse-grid">
+      <aside id="yunList" class="yun-list"></aside>
+      <div id="yunContent" class="yun-content"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: XIAOYUN TABLE -->
+  <section id="view-xytable" class="view">
+    <div class="section-head">
+      <h2>小韻國際音標總表</h2>
+      <p>收錄全書 1,985 組小韻及 9 條奉微補分小韻，點擊「頭字」可直接跳轉查詢該字完整釋義與同音字。</p>
+    </div>
+    <div class="filter-bar">
+      <input id="xyQ" type="text" placeholder="搜尋頭字、反切、IPA 或序號……">
+      <select id="xyYun"><option value="">全部韻部</option></select>
+      <select id="xyTone"><option value="">全部聲調</option></select>
+      <select id="xySheng"><option value="">全部七音</option></select>
+      <select id="xyOnset"><option value="">全部聲母IPA</option></select>
+      <select id="xyRime"><option value="">全部韻母IPA</option></select>
+      <button type="button" id="xyResetBtn" class="btn-outline">清除</button>
+    </div>
+    <div id="xyCount" class="err-count"></div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>序號</th>
+            <th>頁碼</th>
+            <th>韻部</th>
+            <th>聲調</th>
+            <th>七音</th>
+            <th>清濁／呼</th>
+            <th>聲母IPA</th>
+            <th>韻母IPA</th>
+            <th>國際音標</th>
+            <th>頭字</th>
+            <th>反切</th>
+          </tr>
+        </thead>
+        <tbody id="xyTableBody"></tbody>
+      </table>
+    </div>
+    <div id="xyPager" class="pager"></div>
+  </section>
+
+  <!-- VIEW 4: PHONOLOGY MATRIX -->
+  <section id="view-phonology" class="view">
+    <div class="section-head">
+      <h2>聲韻總表（31 聲母 × 64 韻母）</h2>
+      <p>聲母為列（已合併 k/c、h/ç、tʃ/tʂ、ʃ/ʂ、ŋ/ɲ，並恢復韻母 -j- 介音），韻母含平上去入四聲為行，陰陽調由聲母清濁自然區分。點擊代表字可查完整釋義，懸停可見原書 IPA 與反切。</p>
+    </div>
+    <div class="filter-bar">
+      <input id="phQ" type="text" placeholder="搜尋韻母（如：joŋ、jen）或代表字……">
+      <select id="phYun"><option value="">全部韻部（29部）</option></select>
+      <select id="phTone">
+        <option value="">全部四聲</option>
+        <option value="平">平</option>
+        <option value="上">上</option>
+        <option value="去">去</option>
+        <option value="入">入</option>
+      </select>
+      <button type="button" id="phResetBtn" class="btn-outline">清除</button>
+    </div>
+    <div id="phMeta" class="err-count"></div>
+    <div class="matrix-scroll">
+      <table class="matrix-table" id="phonMatrixTable">
+        <thead id="phonMatrixHead"></thead>
+        <tbody id="phonMatrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 5: ERRATA -->
+  <section id="view-errata" class="view">
+    <div class="err-controls">
+      <input id="errQ" type="text" placeholder="檢索校勘字頭、韻部、釋義或校勘記內容……">
+      <select id="errVol">
+        <option value="">全部卷別</option>
+        <option value="上卷">上卷</option>
+        <option value="下卷">下卷</option>
+      </select>
+      <select id="errCat"><option value="">全部類別</option></select>
+    </div>
+    <div id="errCount" class="err-count"></div>
+    <div id="errList"></div>
+  </section>
+
+  <!-- VIEW 6: DOCS -->
+  <section id="view-docs" class="view">
+    <div class="doc-tabs" id="docTabs">
+      <button class="doc-tab active" data-doc="fanli">韻學驪珠凡例</button>
+      <button class="doc-tab" data-doc="yunNotes">各韻收音與按語</button>
+      <button class="doc-tab" data-doc="ipaDoc">國際音標說明</button>
+    </div>
+    <div id="docContent" class="doc-card"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
